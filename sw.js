@@ -1,1 +1,66 @@
-if(!self.define){let e,i={};const n=(n,c)=>(n=new URL(n+".js",c).href,i[n]||new Promise(i=>{if("document"in self){const e=document.createElement("script");e.src=n,e.onload=i,document.head.appendChild(e)}else e=n,importScripts(n),i()}).then(()=>{let e=i[n];if(!e)throw new Error(`Module ${n} didn’t register its module`);return e}));self.define=(c,r)=>{const s=e||("document"in self?document.currentScript.src:"")||location.href;if(i[s])return;let o={};const d=e=>n(e,s),t={module:{uri:s},exports:o,require:d};i[s]=Promise.all(c.map(e=>t[e]||d(e))).then(e=>(r(...e),o))}}define(["./workbox-9c191d2f"],function(e){"use strict";self.skipWaiting(),e.clientsClaim(),e.precacheAndRoute([{url:"registerSW.js",revision:"1872c500de691dce40960bb85481de07"},{url:"index.html",revision:"b53f5b589887f939b95003205e1c8808"},{url:"icon-512.png",revision:"961de538e34c8bdd2e5ee05893e423f8"},{url:"icon-192.png",revision:"0eb846fd5a7a8ca62f10b9f2ddcbb1df"},{url:"apple-touch-icon.png",revision:"6cf6c7cf47347c14b9ddf8958bb97a3c"},{url:"assets/index-_-WWPEOg.js",revision:null},{url:"assets/index-Dl6wUElQ.css",revision:null},{url:"apple-touch-icon.png",revision:"6cf6c7cf47347c14b9ddf8958bb97a3c"},{url:"icon-192.png",revision:"0eb846fd5a7a8ca62f10b9f2ddcbb1df"},{url:"icon-512.png",revision:"961de538e34c8bdd2e5ee05893e423f8"},{url:"manifest.webmanifest",revision:"ece49c92a272a611c64617e63ddc34e9"}],{}),e.cleanupOutdatedCaches(),e.registerRoute(new e.NavigationRoute(e.createHandlerBoundToURL("/index.html"),{denylist:[/^\/siralim-atlas(?:\/|$)/,/^\/fe-field-guide(?:\/|$)/i]}))});
+/*
+ * Retired RB Studio root service worker — now a self-unregistering kill switch.
+ *
+ * The root site is a plain static landing page and no longer needs a service
+ * worker. Returning visitors who still have the old root worker installed will
+ * fetch this file on the next update check. It installs, activates, removes the
+ * old root-only precache, unregisters itself and reloads any open root-scope
+ * tabs so they get the fresh landing page from the network.
+ *
+ * Project sites (/siralim-atlas/ and /FE-Field-Guide/) have their own scoped
+ * service workers and caches; this script never touches them.
+ */
+
+self.addEventListener("install", () => {
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      // 1. Delete caches that belong to the old root shell only.
+      try {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys.map(async (key) => {
+            try {
+              const cache = await caches.open(key);
+              const reqs = await cache.keys();
+              const urls = reqs.map((req) => req.url);
+              const hasOldRootShell = urls.some((url) =>
+                /^https:\/\/irulansb\.github\.io\/(index\.html|registerSW\.js|workbox-[^/]+\.js)$/.test(url)
+              );
+              const touchesSibling = urls.some((url) =>
+                /\/siralim-atlas(\/|$)|\/fe-field-guide(\/|$)/i.test(url)
+              );
+              if (hasOldRootShell && !touchesSibling) {
+                await caches.delete(key);
+              }
+            } catch (_) {}
+          })
+        );
+      } catch (_) {}
+
+      // 2. Unregister this old root worker.
+      try {
+        await self.registration.unregister();
+      } catch (_) {}
+
+      // 3. Reload open landing-page tabs so they leave the old cached shell.
+      try {
+        const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        await Promise.all(
+          clients.map((client) => {
+            try {
+              const url = new URL(client.url);
+              if (url.origin === self.location.origin && url.pathname === "/") {
+                return client.navigate(client.url).catch(() => {});
+              }
+            } catch (_) {}
+            return Promise.resolve();
+          })
+        );
+      } catch (_) {}
+    })()
+  );
+});

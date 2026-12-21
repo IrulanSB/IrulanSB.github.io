@@ -1,21 +1,201 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#0b0d10" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="RB Studio" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <title>RB Studio</title>
-    <script type="module" crossorigin src="/assets/index-_-WWPEOg.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-Dl6wUElQ.css">
-  <link rel="manifest" href="/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/registerSW.js"></script></head>
-  <body>
-    <div id="root"></div>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iru — offline-first game tools</title>
+  <meta name="description" content="Iru (IrulanSB) builds offline-first tools for games: Siralim Atlas, a build planner and simulator for Siralim Ultimate 2.0, and the Fire Emblem Field Guide for FE7 and FE8.">
+  <meta name="theme-color" content="#0b0c10">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Iru — offline-first game tools">
+  <meta property="og:description" content="Offline-first, data-heavy web tools for games: Siralim Atlas and the Fire Emblem Field Guide.">
+  <meta property="og:url" content="https://irulansb.github.io/">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Iru, home">
+        <svg class="brand-mark" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#14101f"/>
+          <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#c9aa70" stroke-opacity=".45" stroke-width="1.5"/>
+          <path d="M32 9 51.5 20.25v23.5L32 55 12.5 43.75v-23.5L32 9Z" fill="none" stroke="#c9aa70" stroke-width="1.6"/>
+          <path d="M25.5 23.5h13M32 23.5v17M25.5 40.5h13" fill="none" stroke="#e7cd99" stroke-width="3.4" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">Iru</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a href="https://github.com/IrulanSB" rel="noopener">GitHub <span class="ext" aria-hidden="true">&#8599;</span></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow">Game tools &amp; experiments</p>
+        <h1 id="hero-title">Offline-first tools for the <em>games I play</em>.</h1>
+        <p class="lede">
+          I'm Iru. I build data-heavy web apps &mdash; planners, guides and simulators &mdash;
+          that install like apps, stay readable on a phone and keep working without a connection.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#projects">See the projects</a>
+          <a class="btn btn-ghost" href="https://github.com/IrulanSB" rel="noopener">github.com/IrulanSB <span class="ext" aria-hidden="true">&#8599;</span></a>
+        </div>
+      </section>
+
+      <section id="projects" class="section" aria-labelledby="projects-title">
+        <div class="section-head">
+          <h2 id="projects-title">Live projects</h2>
+          <p>Free installable PWAs. No sign-up, no trackers; saved data stays in your browser.</p>
+        </div>
+
+        <div class="cards">
+          <article class="card" aria-labelledby="atlas-title">
+            <div class="card-top">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" width="26" height="26">
+                  <path d="M24 5 40 14v20L24 43 8 34V14L24 5Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M24 12.5 34.5 18.5v11L24 35.5 13.5 29.5v-11L24 12.5Z" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/>
+                  <path d="M18.5 31.5c5.6 1.5 9.8-.9 9.8-5.4 0-4.8-6.6-3.7-7.6-6.8-.5-1.9.8-3.2 3.2-3.2 1.9 0 3.5.6 5 1.9M17 34.5h14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="tag">PWA &middot; Build planner</span>
+            </div>
+            <h3 id="atlas-title">Siralim Atlas</h3>
+            <p class="card-desc">
+              A build planner, sourcing Playbook and deterministic combat simulator/optimizer
+              for <em>Siralim Ultimate 2.0</em>.
+            </p>
+            <ul class="chips" aria-label="Highlights">
+              <li>Planner</li>
+              <li>Playbook</li>
+              <li>Simulator</li>
+              <li>Optimizer</li>
+            </ul>
+            <div class="card-links">
+              <a class="btn btn-primary" href="https://irulansb.github.io/siralim-atlas/">Open Siralim Atlas <span class="arrow" aria-hidden="true">&rarr;</span></a>
+              <a class="text-link" href="https://github.com/IrulanSB/siralim-atlas" rel="noopener">Source <span class="ext" aria-hidden="true">&#8599;</span></a>
+            </div>
+          </article>
+
+          <article class="card" aria-labelledby="fe-title">
+            <div class="card-top">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" width="26" height="26">
+                  <rect x="9" y="6" width="30" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M17 15h14M17 22h14M17 29h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M26 34.5l2.6 2.7 5.4-5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="tag">PWA &middot; Offline guide</span>
+            </div>
+            <h3 id="fe-title">Fire Emblem Field Guide</h3>
+            <p class="card-desc">
+              A phone-first, offline checklist and strategy guide for <em>Fire Emblem: The Blazing Blade</em>
+              and <em>The Sacred Stones</em>.
+            </p>
+            <ul class="chips" aria-label="Highlights">
+              <li>FE7</li>
+              <li>FE8</li>
+              <li>FE9 in progress</li>
+              <li>Checklists</li>
+            </ul>
+            <div class="card-links">
+              <a class="btn btn-primary" href="https://irulansb.github.io/FE-Field-Guide/">Open Field Guide <span class="arrow" aria-hidden="true">&rarr;</span></a>
+              <a class="text-link" href="https://github.com/IrulanSB/FE-Field-Guide" rel="noopener">Source <span class="ext" aria-hidden="true">&#8599;</span></a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="about" class="section" aria-labelledby="about-title">
+        <div class="section-head">
+          <h2 id="about-title">About</h2>
+        </div>
+        <div class="about-panel">
+          <div class="about-copy">
+            <p>
+              I'm Iru (<span class="mono">IrulanSB</span>). I like turning sprawling game systems into
+              something you can hold in one hand: dense but readable, quick on a phone, and honest
+              about what is verified versus modelled.
+            </p>
+            <p>
+              Both projects are fan-made, unaffiliated with the games' studios, and run entirely
+              in the browser &mdash; no backend, no sign-up, no telemetry.
+            </p>
+          </div>
+          <div class="about-side">
+            <h3>Stack I reach for</h3>
+            <ul class="chips" aria-label="Technologies">
+              <li>TypeScript</li>
+              <li>React</li>
+              <li>Vite</li>
+              <li>Node.js</li>
+              <li>Python</li>
+              <li>Godot / GDScript</li>
+              <li>Service Workers</li>
+              <li>GitHub Actions</li>
+            </ul>
+            <h3>Currently</h3>
+            <ul class="focus-list">
+              <li>Expanding Siralim Atlas's simulator and optimizer</li>
+              <li>Adding Path of Radiance (FE9) to the Field Guide</li>
+              <li>Building Route Battler, a Godot creature-battling RPG</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 Iru &middot; Static site, no trackers, no cookies.</p>
+      <p>
+        <a href="https://github.com/IrulanSB" rel="noopener">GitHub</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="https://github.com/IrulanSB/IrulanSB.github.io">Site source</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // Retire any leftover RB Studio root service worker and its root-only cache.
+    // Project sites under /siralim-atlas/ and /FE-Field-Guide/ keep their own workers and caches.
+    (function () {
+      if (!("serviceWorker" in navigator)) return;
+      var rootScope = new URL("/", location.href).href;
+
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (reg) {
+            if (reg.scope === rootScope) reg.unregister().catch(function () {});
+          });
+        }).catch(function () {});
+
+        if (!("caches" in window)) return;
+        caches.keys().then(function (keys) {
+          keys.forEach(function (key) {
+            caches.open(key).then(function (cache) {
+              return cache.keys().then(function (reqs) {
+                var urls = reqs.map(function (req) { return req.url; });
+                var hasOldRootShell = urls.some(function (url) {
+                  return /^https:\/\/irulansb\.github\.io\/(index\.html|registerSW\.js|workbox-[^/]+\.js)$/.test(url);
+                });
+                var touchesSibling = urls.some(function (url) {
+                  return /\/siralim-atlas(\/|$)|\/fe-field-guide(\/|$)/i.test(url);
+                });
+                if (hasOldRootShell && !touchesSibling) return caches.delete(key);
+              });
+            }).catch(function () {});
+          });
+        }).catch(function () {});
+      });
+    })();
+  </script>
+</body>
 </html>
