@@ -2,6 +2,14 @@
  * Optional live data and an anonymous daily visit counter, powered by the
  * separate iru-api Worker. Empty apiBaseUrl in api-config.json disables both
  * and leaves the static page untouched. No cookies, no personal data.
+ *
+ * - GET {apiBaseUrl}/v1/site/summary?  hydrates each project's live row
+ *   (Updated date + optional Atlas top-voted build). Release tags and
+ *   release links are never rendered.
+ * - POST {apiBaseUrl}/v1/site/hit     at most one anonymous hit per browser
+ *   per local day.
+ * - GET {apiBaseUrl}/v1/site/stats    read-only refresh for browsers that
+ *   already counted today; never increments.
  */
 (function () {
   "use strict";
@@ -169,52 +177,56 @@
     return badge;
   }
 
+  function applyUpdated(projectId, updated) {
+    if (!updated) return;
+    var times = document.querySelectorAll("time[data-live-updated]");
+    for (var i = 0; i < times.length; i += 1) {
+      if (times[i].getAttribute("data-live-updated") !== projectId) continue;
+      times[i].dateTime = updated.iso;
+      times[i].textContent = updated.text;
+    }
+  }
+
+  function ensureLiveRow(live, projectId) {
+    var row = live.querySelector(".live-row");
+    if (!row) {
+      while (live.firstChild) live.removeChild(live.firstChild);
+      row = document.createElement("div");
+      row.className = "live-row";
+      row.appendChild(makeLiveBadge());
+      var updatedEl = document.createElement("span");
+      updatedEl.className = "updated";
+      updatedEl.appendChild(document.createTextNode("Updated "));
+      var time = document.createElement("time");
+      time.setAttribute("data-live-updated", projectId);
+      updatedEl.appendChild(time);
+      row.appendChild(updatedEl);
+      live.appendChild(row);
+    }
+    // Defensive: release tags and release links are never rendered here.
+    var stale = live.querySelectorAll(".version-chip");
+    for (var i = 0; i < stale.length; i += 1) stale[i].remove();
+    return row;
+  }
+
   function hydrateCard(card, project) {
     var live = card.querySelector("[data-card-live]");
     if (!live) return;
-    while (live.firstChild) live.removeChild(live.firstChild);
-    live.hidden = true;
-
+    var projectId = card.getAttribute("data-project-id") || textValue(project.id);
     var release = project.latestRelease && typeof project.latestRelease === "object" ? project.latestRelease : null;
-    var tag = release ? textValue(release.tag) : "";
-    var releaseUrl = release ? httpUrl(release.url) : null;
-    var releaseName = release ? textValue(release.name) : "";
+    // latestRelease is only a last-resort date source; its tag/link are ignored.
     var updated = formatDate(project.updatedAt) || (release ? formatDate(release.publishedAt) : null);
 
-    if (tag || updated) {
-      var row = document.createElement("div");
-      row.className = "live-row";
-      row.appendChild(makeLiveBadge());
-
-      if (tag) {
-        var chip = releaseUrl ? document.createElement("a") : document.createElement("span");
-        chip.className = "version-chip";
-        chip.textContent = tag;
-        chip.title = releaseName ? releaseName + " — latest release" : "Latest release";
-        if (releaseUrl) {
-          chip.href = releaseUrl;
-          chip.rel = "noopener";
-          chip.setAttribute("aria-label", "Latest release: " + tag + (releaseName ? " — " + releaseName : ""));
-        }
-        row.appendChild(chip);
-      }
-
-      if (updated) {
-        var updatedEl = document.createElement("span");
-        updatedEl.className = "updated";
-        updatedEl.appendChild(document.createTextNode("Updated "));
-        var time = document.createElement("time");
-        time.dateTime = updated.iso;
-        time.textContent = updated.text;
-        updatedEl.appendChild(time);
-        row.appendChild(updatedEl);
-      }
-
-      live.appendChild(row);
+    if (updated) {
+      ensureLiveRow(live, projectId);
+      applyUpdated(projectId, updated);
     }
 
+    var oldVoted = live.querySelectorAll(".top-voted");
+    for (var v = 0; v < oldVoted.length; v += 1) oldVoted[v].remove();
+
     var build = project.topVotedBuild && typeof project.topVotedBuild === "object" ? project.topVotedBuild : null;
-    if (build && card.getAttribute("data-project-id") === "atlas") {
+    if (build && projectId === "atlas") {
       var name = textValue(build.name);
       var up = numberValue(build.up);
       var down = numberValue(build.down);
@@ -255,33 +267,52 @@
   function renderCount(today, total) {
     var countEl = document.querySelector("[data-visit-count]");
     if (!countEl) return;
-    countEl.textContent = today + " visits today · " + total + " total";
+    countEl.textContent = today + (today === 1 ? " visit" : " visits") + " today · " + total + " total";
     countEl.hidden = false;
-    var note = document.querySelector("[data-privacy-note]");
-    if (note) {
-      note.textContent = "© 2026 Iru · Static site, no trackers, no cookies; anonymous daily visit counts.";
+  }
+
+  function parseStoredCount(raw) {
+    if (!raw) return null;
+    try {
+      var saved = JSON.parse(raw);
+      if (!saved || typeof saved !== "object") return null;
+      if (saved.pending === true) return { pending: true };
+      var today = countValue(saved.today);
+      var total = countValue(saved.total);
+      if (today === null || total === null) return null;
+      return { pending: false, today: today, total: total };
+    } catch (_) {
+      return null;
     }
   }
 
-  function renderStoredCount(raw) {
-    if (!raw) return;
-    try {
-      var saved = JSON.parse(raw);
-      if (!saved || typeof saved !== "object") return;
-      var today = countValue(saved.today);
-      var total = countValue(saved.total);
-      if (today !== null && total !== null) renderCount(today, total);
-    } catch (_) {}
+  function statsCounts(data) {
+    if (!data || data.ok !== true) return null;
+    var today = countValue(data.today);
+    var total = countValue(data.total);
+    if (today === null || total === null) return null;
+    return { today: today, total: total };
   }
 
   async function loadCounter(base) {
     var key = HIT_KEY_PREFIX + localDateKey(new Date());
     var stored = readStorage(key);
     if (!stored.ok) return;
+
     if (stored.value !== null) {
-      renderStoredCount(stored.value);
+      var saved = parseStoredCount(stored.value);
+      if (!saved || saved.pending) return; // Already claimed today (or malformed): never hit twice.
+      renderCount(saved.today, saved.total);
+      // Read-only refresh on repeat visits; GET /v1/site/stats never increments.
+      var stats = await fetchJson(base + "/v1/site/stats");
+      var fresh = statsCounts(stats);
+      if (fresh) {
+        writeStorage(key, JSON.stringify({ today: fresh.today, total: fresh.total }));
+        renderCount(fresh.today, fresh.total);
+      }
       return;
     }
+
     // Claim today's single attempt before the request so reloads and parallel
     // tabs cannot send a second hit on the same local calendar day.
     if (!writeStorage(key, JSON.stringify({ pending: true }))) return;
@@ -291,12 +322,10 @@
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ path: "/" })
     });
-    if (!data || data.ok !== true) return;
-    var today = countValue(data.today);
-    var total = countValue(data.total);
-    if (today === null || total === null) return;
-    writeStorage(key, JSON.stringify({ today: today, total: total }));
-    renderCount(today, total);
+    var counts = statsCounts(data);
+    if (!counts) return;
+    writeStorage(key, JSON.stringify({ today: counts.today, total: counts.total }));
+    renderCount(counts.today, counts.total);
   }
 
   async function init() {
