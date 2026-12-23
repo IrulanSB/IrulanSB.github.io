@@ -2,7 +2,7 @@
 
 Source for <https://irulansb.github.io/> — a small static portfolio landing page linking my live game tools:
 
-- **Siralim Atlas** — <https://irulansb.github.io/siralim-atlas/> ([source](https://github.com/IrulanSB/siralim-atlas))
+- **Siralim Atlas** (v4.0.0) — <https://irulansb.github.io/siralim-atlas/> ([source](https://github.com/IrulanSB/siralim-atlas) · [v4.0.0 release](https://github.com/IrulanSB/siralim-atlas/releases/tag/v4.0.0))
 - **Fire Emblem Field Guide** — <https://irulansb.github.io/FE-Field-Guide/> ([source](https://github.com/IrulanSB/FE-Field-Guide))
 
 ## How it works
@@ -17,20 +17,17 @@ Plain HTML, CSS and vanilla JavaScript served by GitHub Pages from `main` (`/`).
 
 ## Live API config
 
-`api-config.json` sits at the site root:
+`api-config.json` sits at the site root and is configured to the live `iru-api` Worker:
 
 ```json
 {
-  "apiBaseUrl": ""
+  "apiBaseUrl": "https://iru-api.iru-api.workers.dev"
 }
 ```
 
-An empty string is the default static fallback. To turn on live project metadata and the anonymous daily visit counter:
+With a configured base URL, the landing page hydrates the project cards from `GET {apiBaseUrl}/v1/site/summary?` (latest release tag link, updated date and Atlas's top-voted shared build) and sends at most one anonymous daily visit per browser to `POST {apiBaseUrl}/v1/site/hit`. The Worker is `IrulanSB/iru-api`; the site only needs its public base URL.
 
-1. Deploy the separate `iru-api` Cloudflare Worker outside this repo. It must implement `GET /v1/site/summary?` and `POST /v1/site/hit`, and allow CORS for `https://irulansb.github.io` (including the `OPTIONS` preflight for the JSON `POST`).
-2. Set `apiBaseUrl` to the Worker base URL, for example `https://iru-api.<subdomain>.workers.dev` (no trailing slash).
-3. Commit and push `api-config.json` to `main`; GitHub Pages serves it at `/api-config.json`.
-4. Set `apiBaseUrl` back to `""` to disable the hub and return to the pure static fallback.
+To turn the hub off and return to the pure static fallback, set `apiBaseUrl` back to `""` and push `main`. The static cards and v4.0.0 release link stay visible and the counter is hidden. To reconfigure, set `apiBaseUrl` to a Worker base URL (no trailing slash); its endpoints must implement `GET /v1/site/summary?` and `POST /v1/site/hit` and allow CORS for `https://irulansb.github.io` (including the `OPTIONS` preflight for the JSON `POST`).
 
 Do not put API keys, tokens, or other secrets in this repo or in `api-config.json`; the site only needs the public Worker base URL. No secrets are required for the summary/counter endpoints.
 
